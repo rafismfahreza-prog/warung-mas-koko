@@ -230,6 +230,34 @@
         color: var(--danger);
         font-weight: 600;
       }
+
+      /* Background jatuh tempo (merah) & lunas (hijau) */
+      tr.row-telat {
+        background: #fee2e2;
+        border-color: #fca5a5;
+      }
+      tr.row-telat td {
+        border-bottom-color: #fecaca;
+      }
+      tr.row-telat td.actions {
+        border-top-color: #fca5a5;
+      }
+
+      tr.row-lunas {
+        background: #dcfce7;
+        border-color: #86efac;
+      }
+      tr.row-lunas td {
+        border-bottom-color: #bbf7d0;
+      }
+      tr.row-lunas td.actions {
+        border-top-color: #86efac;
+      }
+      .status-lunas {
+        color: #15803d;
+        font-weight: 700;
+      }
+
       .actions {
         display: flex;
         gap: 6px;
@@ -335,6 +363,14 @@
           border: 1px solid var(--border);
           border-radius: 10px;
           padding: 10px 12px;
+        }
+        tr.row-telat {
+          background: #fee2e2;
+          border-color: #fca5a5;
+        }
+        tr.row-lunas {
+          background: #dcfce7;
+          border-color: #86efac;
         }
         td {
           border: none;
@@ -738,22 +774,28 @@
         tbody.innerHTML = filtered.length
           ? filtered
               .map(({ item, tempo }) => {
-                const statusText =
-                  Number(item.sisa) <= 0
-                    ? "Lunas"
-                    : tempo.sudahJatuhTempo
-                      ? `Lewat 7 hari (tempo ${tempo.dueDateText})`
-                      : `Sisa ${Math.max(0, tempo.sisaHari)} hari (tempo ${tempo.dueDateText})`;
+                const isLunas = Number(item.sisa) <= 0;
+                const rowClass = tempo.sudahJatuhTempo
+                  ? "row-telat"
+                  : isLunas
+                    ? "row-lunas"
+                    : "";
+
+                const statusText = isLunas
+                  ? "Lunas"
+                  : tempo.sudahJatuhTempo
+                    ? `Lewat 7 hari (tempo ${tempo.dueDateText})`
+                    : `Sisa ${Math.max(0, tempo.sisaHari)} hari (tempo ${tempo.dueDateText})`;
 
                 return `
-          <tr>
+          <tr class="${rowClass}">
             <td data-label="Tanggal">${escapeHtml(item.tanggal)}</td>
             <td data-label="Konsumen">
               <div>
-                <strong class="${tempo.sudahJatuhTempo ? "nama-telat" : ""}">
+                <strong class="${tempo.sudahJatuhTempo ? "nama-telat" : isLunas ? "status-lunas" : ""}">
                   ${escapeHtml(item.nama)}
                 </strong>
-                <span class="tempo-note ${tempo.sudahJatuhTempo ? "telat" : ""}">
+                <span class="tempo-note ${tempo.sudahJatuhTempo ? "telat" : isLunas ? "status-lunas" : ""}">
                   ${statusText}
                 </span>
               </div>
@@ -763,10 +805,10 @@
             <td data-label="Sisa"><strong>${rupiah(item.sisa)}</strong></td>
             <td class="actions">
               ${
-                item.sisa > 0
+                !isLunas
                   ? `<button class="add" onclick="tambahUtang('${item.id}')">+ Tambah</button>
                      <button class="pay" onclick="bayar('${item.id}')">Bayar</button>`
-                  : "<span>Lunas</span>"
+                  : `<span class="status-lunas">Lunas</span>`
               }
               <button class="danger" onclick="hapus('${item.id}')">Hapus</button>
             </td>
