@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>Warung Mas Koko — Kasbon Supabase</title>
-    <meta name="theme-color" content="#991b1b" />
+    <meta name="theme-color" content="#a8241d" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Warung Mas Koko" />
@@ -23,6 +23,12 @@
         --primary: #0f766e;
         --danger: #b91c1c;
         --border: #e2e8f0;
+
+        --logo-cream: #f5edd6;
+        --logo-cream-card: #fbf6e7;
+        --logo-red: #a8241d;
+        --logo-red-dark: #831914;
+        --logo-green: #1f3b2c;
       }
       * {
         box-sizing: border-box;
@@ -38,6 +44,18 @@
         background: var(--bg);
         color: var(--text);
         overflow-x: hidden;
+      }
+      body.login-mode {
+        background:
+          radial-gradient(
+            circle at top,
+            rgba(168, 36, 29, 0.14),
+            transparent 55%
+          ),
+          linear-gradient(180deg, #f5edd6 0%, #ead9b3 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       body {
         padding: max(14px, env(safe-area-inset-top))
@@ -65,12 +83,14 @@
         min-width: 0;
       }
       .brand-logo {
-        width: 52px;
-        height: 52px;
-        object-fit: cover;
-        border-radius: 12px;
-        border: 1px solid var(--border);
-        background: #faf3dc;
+        width: auto;
+        max-width: 175px;
+        height: 48px;
+        object-fit: contain;
+        border-radius: 10px;
+        border: 1px solid rgba(168, 36, 29, 0.25);
+        background: var(--logo-cream);
+        padding: 4px 8px;
         flex-shrink: 0;
       }
       h1 {
@@ -86,12 +106,15 @@
         margin-bottom: 12px;
       }
       .login-logo {
-        width: 128px;
-        height: 128px;
-        object-fit: cover;
-        border-radius: 22px;
-        border: 1px solid var(--border);
-        background: #faf3dc;
+        width: 100%;
+        max-width: 290px;
+        height: auto;
+        max-height: 150px;
+        object-fit: contain;
+        border-radius: 16px;
+        border: 1px solid rgba(168, 36, 29, 0.25);
+        background: var(--logo-cream);
+        padding: 8px 12px;
       }
       .stats {
         display: grid;
@@ -218,7 +241,35 @@
       #loginBox {
         width: 100%;
         max-width: 420px;
-        margin: clamp(20px, 8vh, 64px) auto;
+        margin: clamp(12px, 4vh, 36px) auto;
+        background: var(--logo-cream-card);
+        border: 2px solid rgba(168, 36, 29, 0.35);
+        border-radius: 18px;
+        padding: 22px 20px;
+        box-shadow: 0 14px 32px rgba(31, 59, 44, 0.14);
+      }
+      #loginBox h2 {
+        color: var(--logo-red);
+      }
+      #loginBox small {
+        color: var(--logo-green) !important;
+      }
+      #loginBox input {
+        background: #fffdf7;
+        border-color: rgba(168, 36, 29, 0.3);
+        color: var(--logo-green);
+      }
+      #loginBox input:focus {
+        outline: 2px solid rgba(168, 36, 29, 0.35);
+        border-color: var(--logo-red);
+      }
+      #loginBox button[type="submit"] {
+        background: var(--logo-red);
+        color: var(--logo-cream);
+        padding: 12px;
+      }
+      #loginBox button[type="submit"]:hover {
+        background: var(--logo-red-dark);
       }
       #loginBox form {
         display: grid;
@@ -328,18 +379,16 @@
       }
     </style>
   </head>
-  <body>
+  <body class="login-mode">
     <div id="loginBox" class="card">
       <div class="login-brand">
         <img
           src="./logo-warung-mas-koko.png"
           alt="Logo Warung Mas Koko"
-          class="login-logo"
+          class="login-logo js-logo"
         />
         <h2 style="margin: 0">Login Warung Mas Koko</h2>
-        <small style="color: var(--muted)"
-          >Masuk dengan username kasir (contoh: maskoko)</small
-        >
+        <small>Masuk dengan username kasir (contoh: maskoko)</small>
       </div>
       <form id="loginForm">
         <input
@@ -366,7 +415,7 @@
           <img
             src="./logo-warung-mas-koko.png"
             alt="Logo Warung Mas Koko"
-            class="brand-logo"
+            class="brand-logo js-logo"
           />
           <div>
             <h1>Warung Mas Koko</h1>
@@ -450,6 +499,31 @@
       const AUTH_DOMAIN = "warungmaskoko.local";
       const TEMPO_HARI = 7;
       const MS_PER_HARI = 1000 * 60 * 60 * 24;
+
+      const LOGO_CANDIDATES = [
+        "./logo-warung-mas-koko.png",
+        "./assets/logo-warung-mas-koko.png",
+        "./images/logo-warung-mas-koko.png",
+        "./logo-warung-mas-koko.png.png",
+        "./assets/logo-warung-mas-koko.png.png",
+      ];
+
+      function initLogoFallback() {
+        const imgs = document.querySelectorAll("img.js-logo");
+        imgs.forEach((img) => {
+          let index = 0;
+          const tryNext = () => {
+            index += 1;
+            if (index < LOGO_CANDIDATES.length) {
+              img.src = LOGO_CANDIDATES[index];
+            } else {
+              img.removeEventListener("error", tryNext);
+            }
+          };
+          img.addEventListener("error", tryNext);
+        });
+      }
+      initLogoFallback();
 
       const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -567,6 +641,7 @@
 
       function toggleAuthUI(session) {
         const loggedIn = Boolean(session);
+        document.body.classList.toggle("login-mode", !loggedIn);
         document
           .getElementById("loginBox")
           .classList.toggle("hidden", loggedIn);
