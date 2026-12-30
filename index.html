@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Warung Mas Koko — Kasbon Supabase</title>
+    <meta name="theme-color" content="#991b1b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Warung Mas Koko" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/png" href="./logo-warung-mas-koko.png" />
+    <link rel="apple-touch-icon" href="./logo-warung-mas-koko.png" />
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --card: #ffffff;
+        --text: #18202c;
+        --muted: #5c6778;
+        --primary: #0f766e;
+        --danger: #b91c1c;
+        --border: #e2e8f0;
+      }
+      * {
+        box-sizing: border-box;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+      body {
+        padding: max(14px, env(safe-area-inset-top))
+          max(14px, env(safe-area-inset-right))
+          max(24px, env(safe-area-inset-bottom))
+          max(14px, env(safe-area-inset-left));
+      }
+      .container {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .brand-logo {
+        width: 52px;
+        height: 52px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #faf3dc;
+        flex-shrink: 0;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(1.25rem, 3.2vw, 1.65rem);
+      }
+      .login-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .login-logo {
+        width: 128px;
+        height: 128px;
+        object-fit: cover;
+        border-radius: 22px;
+        border: 1px solid var(--border);
+        background: #faf3dc;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .card .label {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .card .value {
+        font-size: clamp(1.05rem, 2.8vw, 1.35rem);
+        font-weight: 700;
+        margin-top: 6px;
+        overflow-wrap: anywhere;
+      }
+      form.loan-form {
+        display: grid;
+        grid-template-columns: 1.8fr 1.1fr 1.1fr 1.2fr auto;
+        gap: 10px;
+        margin-bottom: 14px;
+        align-items: center;
+      }
+      input,
+      button {
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        font-size: 0.95rem;
+        width: 100%;
+        min-width: 0;
+      }
+      button {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      button.secondary {
+        background: #334155;
+        width: auto;
+      }
+      button.add {
+        background: #0369a1;
+        padding: 7px 10px;
+        font-size: 0.85rem;
+        width: auto;
+      }
+      button.danger {
+        background: var(--danger);
+        padding: 7px 10px;
+        font-size: 0.85rem;
+        width: auto;
+      }
+      button.pay {
+        background: #15803d;
+        padding: 7px 10px;
+        font-size: 0.85rem;
+        width: auto;
+      }
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        background: var(--card);
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      table {
+        width: 100%;
+        min-width: 680px;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.92rem;
+        vertical-align: top;
+      }
+      th {
+        background: #f1f5f9;
+        font-weight: 600;
+      }
+      .nama-telat {
+        color: var(--danger);
+        font-weight: 700;
+      }
+      .tempo-note {
+        display: block;
+        font-size: 0.78rem;
+        margin-top: 2px;
+        color: var(--muted);
+      }
+      .tempo-note.telat {
+        color: var(--danger);
+        font-weight: 600;
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .hidden {
+        display: none;
+      }
+      #loginBox {
+        width: 100%;
+        max-width: 420px;
+        margin: clamp(20px, 8vh, 64px) auto;
+      }
+      #loginBox form {
+        display: grid;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      /* HP Landscape & Tablet kecil */
+      @media (max-width: 960px) and (orientation: landscape) {
+        body {
+          padding: 10px 14px;
+        }
+        .stats {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 8px;
+          margin-bottom: 10px;
+        }
+        .card {
+          padding: 10px 12px;
+        }
+        form.loan-form {
+          grid-template-columns: 1.5fr 1fr 1fr 1.2fr auto;
+          gap: 8px;
+        }
+        table {
+          min-width: 620px;
+        }
+      }
+
+      /* HP Portrait */
+      @media (max-width: 640px) and (orientation: portrait) {
+        .stats {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        form.loan-form {
+          grid-template-columns: 1fr;
+        }
+        .table-wrap {
+          border: none;
+          background: transparent;
+          overflow: visible;
+        }
+        table,
+        thead,
+        tbody,
+        th,
+        tr,
+        td {
+          display: block;
+          width: 100%;
+          min-width: 0;
+        }
+        thead {
+          display: none;
+        }
+        tbody {
+          display: grid;
+          gap: 10px;
+        }
+        tr {
+          background: var(--card);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 10px 12px;
+        }
+        td {
+          border: none;
+          padding: 4px 0;
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 10px;
+          text-align: right;
+        }
+        td::before {
+          content: attr(data-label);
+          font-weight: 600;
+          color: var(--muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+        td.actions {
+          margin-top: 6px;
+          padding-top: 8px;
+          border-top: 1px solid var(--border);
+          justify-content: flex-end;
+        }
+        td.actions::before {
+          display: none;
+        }
+      }
+
+      /* Layar sempit umum (fallback) */
+      @media (max-width: 820px) {
+        form.loan-form {
+          grid-template-columns: 1fr 1fr;
+        }
+        form.loan-form button[type="submit"] {
+          grid-column: 1 / -1;
+        }
+      }
+      @media (max-width: 520px) {
+        form.loan-form {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loginBox" class="card">
+      <div class="login-brand">
+        <img
+          src="./logo-warung-mas-koko.png"
+          alt="Logo Warung Mas Koko"
+          class="login-logo"
+        />
+        <h2 style="margin: 0">Login Warung Mas Koko</h2>
+        <small style="color: var(--muted)"
+          >Masuk dengan username kasir (contoh: maskoko)</small
+        >
+      </div>
+      <form id="loginForm">
+        <input
+          type="text"
+          id="email"
+          placeholder="Username kasir (cth: maskoko)"
+          autocomplete="username"
+          required
+        />
+        <input
+          type="password"
+          id="password"
+          placeholder="Password"
+          autocomplete="current-password"
+          required
+        />
+        <button type="submit">Masuk</button>
+      </form>
+    </div>
+
+    <div id="appBox" class="container hidden">
+      <header>
+        <div class="brand">
+          <img
+            src="./logo-warung-mas-koko.png"
+            alt="Logo Warung Mas Koko"
+            class="brand-logo"
+          />
+          <div>
+            <h1>Warung Mas Koko</h1>
+            <small id="userLabel" style="color: var(--muted)"></small>
+          </div>
+        </div>
+        <button type="button" class="secondary" id="logoutBtn">Keluar</button>
+      </header>
+
+      <section class="stats">
+        <div class="card">
+          <div class="label">Total Sisa Piutang</div>
+          <div class="value" id="totalSisa">Rp 0</div>
+        </div>
+        <div class="card">
+          <div class="label">Konsumen Masih Ngutang</div>
+          <div class="value" id="jumlahAktif">0 orang</div>
+        </div>
+        <div class="card">
+          <div class="label">Lewat 7 Hari (Merah)</div>
+          <div class="value" id="jumlahTelat" style="color: var(--danger)">
+            0 orang
+          </div>
+        </div>
+      </section>
+
+      <form id="loanForm" class="card loan-form">
+        <input
+          type="text"
+          id="nama"
+          placeholder="Nama konsumen (cth: Bu Sari)"
+          required
+        />
+        <input
+          type="text"
+          inputmode="numeric"
+          id="nominal"
+          placeholder="Nominal pinjaman (Rp)"
+          required
+        />
+        <input type="date" id="tanggalInput" title="Tanggal kasbon" required />
+        <input
+          type="text"
+          id="catatan"
+          placeholder="Catatan (cth: beras, uang tunai)"
+        />
+        <button type="submit">Catat Kasbon</button>
+      </form>
+
+      <div class="toolbar">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Cari nama atau catatan..."
+        />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Konsumen</th>
+              <th>Catatan</th>
+              <th>Pinjaman</th>
+              <th>Sisa</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script type="module">
+      import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+      const SUPABASE_URL = "https://qgnazwoagwlnwnbdnwze.supabase.co";
+      const SUPABASE_ANON_KEY =
+        "sb_publishable_IlNkTOsrxmk4mXX9jdNc0w_99yRTvyG";
+      const AUTH_DOMAIN = "warungmaskoko.local";
+      const TEMPO_HARI = 7;
+      const MS_PER_HARI = 1000 * 60 * 60 * 24;
+
+      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      let loans = [];
+
+      const rupiah = (n) =>
+        new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          maximumFractionDigits: 0,
+        }).format(n);
+
+      const formatRibuan = (n) =>
+        new Intl.NumberFormat("id-ID", {
+          maximumFractionDigits: 0,
+        }).format(Number(n) || 0);
+
+      const parseNominalInput = (val) => {
+        const digitsOnly = String(val || "").replace(/\D/g, "");
+        return digitsOnly ? Number(digitsOnly) : 0;
+      };
+
+      const escapeHtml = (str) =>
+        String(str).replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[m],
+        );
+
+      function toAuthEmail(usernameOrEmail) {
+        const raw = String(usernameOrEmail || "")
+          .trim()
+          .toLowerCase();
+        if (!raw) return "";
+        return raw.includes("@") ? raw : `${raw}@${AUTH_DOMAIN}`;
+      }
+
+      function formatKasirLabel(email) {
+        if (!email) return "";
+        return email.endsWith(`@${AUTH_DOMAIN}`)
+          ? email.replace(`@${AUTH_DOMAIN}`, "")
+          : email;
+      }
+
+      function getTodayInputValue() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function formatDateIdFromInput(yyyyMmDd) {
+        const [yyyy, mm, dd] = yyyyMmDd.split("-").map(Number);
+        return new Date(yyyy, mm - 1, dd).toLocaleDateString("id-ID");
+      }
+
+      function parseTanggalId(tanggalStr) {
+        if (!tanggalStr) return null;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(tanggalStr)) {
+          const [yyyy, mm, dd] = tanggalStr.split("-").map(Number);
+          return new Date(yyyy, mm - 1, dd);
+        }
+        const parts = tanggalStr.split("/").map(Number);
+        if (parts.length !== 3) return null;
+        const [day, month, year] = parts;
+        const d = new Date(year, month - 1, day);
+        return Number.isNaN(d.getTime()) ? null : d;
+      }
+
+      function hitungTempo(item) {
+        const baseDate =
+          parseTanggalId(item.tanggal) ||
+          (item.created_at ? new Date(item.created_at) : new Date());
+
+        const startDay = new Date(
+          baseDate.getFullYear(),
+          baseDate.getMonth(),
+          baseDate.getDate(),
+        );
+        const today = new Date();
+        const todayDay = new Date(
+          today.getFullYear(),
+          today.getMonth(),
+          today.getDate(),
+        );
+
+        const dueDay = new Date(startDay.getTime() + TEMPO_HARI * MS_PER_HARI);
+        const hariBerjalan = Math.floor((todayDay - startDay) / MS_PER_HARI);
+        const sisaHari = Math.ceil((dueDay - todayDay) / MS_PER_HARI);
+        const sudahJatuhTempo =
+          Number(item.sisa) > 0 && hariBerjalan >= TEMPO_HARI;
+
+        return {
+          dueDateText: dueDay.toLocaleDateString("id-ID"),
+          hariBerjalan,
+          sisaHari,
+          sudahJatuhTempo,
+          createdTime: item.created_at
+            ? new Date(item.created_at).getTime()
+            : 0,
+        };
+      }
+
+      function resetTanggalForm() {
+        const input = document.getElementById("tanggalInput");
+        if (input) input.value = getTodayInputValue();
+      }
+
+      function toggleAuthUI(session) {
+        const loggedIn = Boolean(session);
+        document
+          .getElementById("loginBox")
+          .classList.toggle("hidden", loggedIn);
+        document.getElementById("appBox").classList.toggle("hidden", !loggedIn);
+        document.getElementById("userLabel").textContent = loggedIn
+          ? `Kasir: ${formatKasirLabel(session.user.email)}`
+          : "";
+        if (loggedIn) resetTanggalForm();
+      }
+
+      async function fetchLoans() {
+        const { data, error } = await supabase
+          .from("loans")
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (error) return alert("Gagal memuat data: " + error.message);
+        loans = data || [];
+        render();
+      }
+
+      async function tambahUtangKeItem(
+        item,
+        tambahanNominal,
+        catatanTambahan = "",
+      ) {
+        const nominalBaru = Number(item.nominal) + tambahanNominal;
+        const sisaBaru = Number(item.sisa) + tambahanNominal;
+
+        const catatanGabung = catatanTambahan
+          ? item.catatan && item.catatan !== "-"
+            ? `${item.catatan}; +${catatanTambahan}`
+            : `+${catatanTambahan}`
+          : item.catatan || "";
+
+        const { error } = await supabase
+          .from("loans")
+          .update({
+            nominal: nominalBaru,
+            sisa: sisaBaru,
+            catatan: catatanGabung,
+          })
+          .eq("id", item.id);
+
+        if (error) {
+          alert("Gagal menambah utang: " + error.message);
+          return false;
+        }
+        await fetchLoans();
+        return true;
+      }
+
+      function urutanPrioritas(item, tempo) {
+        const lunas = Number(item.sisa) <= 0;
+        if (tempo.sudahJatuhTempo) return 0;
+        if (!lunas) return 1;
+        return 2;
+      }
+
+      function render() {
+        const q = document
+          .getElementById("searchInput")
+          .value.trim()
+          .toLowerCase();
+        const filtered = loans
+          .filter(
+            (item) =>
+              item.nama.toLowerCase().includes(q) ||
+              (item.catatan || "").toLowerCase().includes(q),
+          )
+          .map((item) => ({ item, tempo: hitungTempo(item) }))
+          .sort((a, b) => {
+            const groupA = urutanPrioritas(a.item, a.tempo);
+            const groupB = urutanPrioritas(b.item, b.tempo);
+            if (groupA !== groupB) return groupA - groupB;
+
+            if (groupA === 0) {
+              if (b.tempo.hariBerjalan !== a.tempo.hariBerjalan) {
+                return b.tempo.hariBerjalan - a.tempo.hariBerjalan;
+              }
+              return a.tempo.createdTime - b.tempo.createdTime;
+            }
+
+            if (groupA === 1) {
+              if (a.tempo.sisaHari !== b.tempo.sisaHari) {
+                return a.tempo.sisaHari - b.tempo.sisaHari;
+              }
+              return a.tempo.createdTime - b.tempo.createdTime;
+            }
+
+            return a.tempo.createdTime - b.tempo.createdTime;
+          });
+
+        const tbody = document.getElementById("tbody");
+        tbody.innerHTML = filtered.length
+          ? filtered
+              .map(({ item, tempo }) => {
+                const statusText =
+                  Number(item.sisa) <= 0
+                    ? "Lunas"
+                    : tempo.sudahJatuhTempo
+                      ? `Lewat 7 hari (tempo ${tempo.dueDateText})`
+                      : `Sisa ${Math.max(0, tempo.sisaHari)} hari (tempo ${tempo.dueDateText})`;
+
+                return `
+          <tr>
+            <td data-label="Tanggal">${escapeHtml(item.tanggal)}</td>
+            <td data-label="Konsumen">
+              <div>
+                <strong class="${tempo.sudahJatuhTempo ? "nama-telat" : ""}">
+                  ${escapeHtml(item.nama)}
+                </strong>
+                <span class="tempo-note ${tempo.sudahJatuhTempo ? "telat" : ""}">
+                  ${statusText}
+                </span>
+              </div>
+            </td>
+            <td data-label="Catatan">${escapeHtml(item.catatan || "-")}</td>
+            <td data-label="Pinjaman">${rupiah(item.nominal)}</td>
+            <td data-label="Sisa"><strong>${rupiah(item.sisa)}</strong></td>
+            <td class="actions">
+              ${
+                item.sisa > 0
+                  ? `<button class="add" onclick="tambahUtang('${item.id}')">+ Tambah</button>
+                     <button class="pay" onclick="bayar('${item.id}')">Bayar</button>`
+                  : "<span>Lunas</span>"
+              }
+              <button class="danger" onclick="hapus('${item.id}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+              })
+              .join("")
+          : `<tr><td colspan="6" style="text-align:center; color:#64748b;">Belum ada data kasbon.</td></tr>`;
+
+        const aktif = loans.filter((i) => Number(i.sisa) > 0);
+        const telatAktif = aktif.filter((i) => hitungTempo(i).sudahJatuhTempo);
+
+        const totalSisa = aktif.reduce((acc, i) => acc + Number(i.sisa), 0);
+        document.getElementById("totalSisa").textContent = rupiah(totalSisa);
+        document.getElementById("jumlahAktif").textContent =
+          `${new Set(aktif.map((i) => i.nama.toLowerCase())).size} orang`;
+        document.getElementById("jumlahTelat").textContent =
+          `${new Set(telatAktif.map((i) => i.nama.toLowerCase())).size} orang`;
+      }
+
+      const nominalInput = document.getElementById("nominal");
+      nominalInput.addEventListener("input", (e) => {
+        const angka = parseNominalInput(e.target.value);
+        e.target.value = angka ? formatRibuan(angka) : "";
+      });
+
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const email = toAuthEmail(document.getElementById("email").value);
+          const password = document.getElementById("password").value;
+          const { error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+          if (error) alert("Login gagal: " + error.message);
+        });
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          await supabase.auth.signOut();
+        });
+
+      document
+        .getElementById("loanForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const nama = document.getElementById("nama").value.trim();
+          const nominal = parseNominalInput(nominalInput.value);
+          const tanggalRaw = document.getElementById("tanggalInput").value;
+          const catatan = document.getElementById("catatan").value.trim();
+          if (!nama || nominal < 500 || !tanggalRaw) {
+            return alert("Nominal minimal Rp 500.");
+          }
+
+          const existingActive = loans.find(
+            (x) =>
+              x.nama.toLowerCase() === nama.toLowerCase() && Number(x.sisa) > 0,
+          );
+
+          if (existingActive) {
+            const gabung = confirm(
+              `${existingActive.nama} masih punya sisa utang ${rupiah(existingActive.sisa)} (tanggal ${existingActive.tanggal}).\n\nOK = Tambah ${rupiah(nominal)} ke kasbon aktif tersebut\nCancel = Buat baris kasbon baru`,
+            );
+            if (gabung) {
+              const ok = await tambahUtangKeItem(
+                existingActive,
+                nominal,
+                catatan,
+              );
+              if (ok) {
+                e.target.reset();
+                resetTanggalForm();
+              }
+              return;
+            }
+          }
+
+          const { error } = await supabase.from("loans").insert({
+            tanggal: formatDateIdFromInput(tanggalRaw),
+            nama,
+            catatan,
+            nominal,
+            sisa: nominal,
+          });
+          if (error) return alert("Gagal menyimpan: " + error.message);
+          e.target.reset();
+          resetTanggalForm();
+          await fetchLoans();
+        });
+
+      window.tambahUtang = async (id) => {
+        const item = loans.find((x) => x.id === id);
+        if (!item) return;
+        const input = prompt(
+          `Sisa utang ${item.nama}: ${rupiah(item.sisa)}\nMasukkan tambahan pinjaman (boleh pakai titik, cth: 10.000):`,
+          "10.000",
+        );
+        if (input === null) return;
+        const tambahan = parseNominalInput(input);
+        if (tambahan <= 0) {
+          return alert("Nominal tambahan tidak valid.");
+        }
+        const catatanTambahan =
+          prompt("Catatan tambahan (opsional, cth: kopi/gula):", "") || "";
+        await tambahUtangKeItem(item, tambahan, catatanTambahan.trim());
+      };
+
+      window.bayar = async (id) => {
+        const item = loans.find((x) => x.id === id);
+        if (!item) return;
+        const input = prompt(
+          `Sisa ${item.nama}: ${rupiah(item.sisa)}\nMasukkan nominal pembayaran (boleh pakai titik):`,
+          formatRibuan(item.sisa),
+        );
+        if (input === null) return;
+        const bayarNominal = parseNominalInput(input);
+        if (bayarNominal <= 0) return alert("Nominal tidak valid.");
+
+        const sisaBaru = Math.max(0, Number(item.sisa) - bayarNominal);
+        const { error } = await supabase
+          .from("loans")
+          .update({ sisa: sisaBaru })
+          .eq("id", id);
+        if (error) return alert("Gagal update: " + error.message);
+        await fetchLoans();
+      };
+
+      window.hapus = async (id) => {
+        if (!confirm("Hapus catatan ini?")) return;
+        const { error } = await supabase.from("loans").delete().eq("id", id);
+        if (error) return alert("Gagal menghapus: " + error.message);
+        await fetchLoans();
+      };
+
+      document.getElementById("searchInput").addEventListener("input", render);
+
+      supabase.auth.onAuthStateChange(async (_event, session) => {
+        toggleAuthUI(session);
+        if (session) await fetchLoans();
+        else {
+          loans = [];
+          render();
+        }
+      });
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      toggleAuthUI(session);
+      if (session) await fetchLoans();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "Warung Mas Koko",
+  "short_name": "Warung Mas Koko",
+  "description": "Aplikasi pencatatan kasbon Warung Mas Koko terhubung Supabase",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f7f9",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
