@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>Warung Mas Koko — Kasbon Supabase</title>
-    <meta name="theme-color" content="#a8241d" />
+    <meta name="theme-color" content="#0369a1" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Warung Mas Koko" />
@@ -29,7 +29,28 @@
         --logo-red: #a8241d;
         --logo-red-dark: #831914;
         --logo-green: #1f3b2c;
+
+        /* Tema aktif default: Kasbon DANA (Biru) */
+        --theme-bg: #eef5fb;
+        --theme-accent: #0369a1;
+        --theme-accent-dark: #075985;
+        --theme-surface: #e0f2fe;
+        --theme-border: rgba(3, 105, 161, 0.34);
+        --theme-text: #0c4a6e;
+        --theme-submit: #0284c7;
       }
+
+      /* Tema khusus Kasbon Warung (Merah) */
+      body.mode-warung {
+        --theme-bg: #fdf2f2;
+        --theme-accent: #a8241d;
+        --theme-accent-dark: #831914;
+        --theme-surface: #fee2e2;
+        --theme-border: rgba(168, 36, 29, 0.36);
+        --theme-text: #7f1d1d;
+        --theme-submit: #a8241d;
+      }
+
       * {
         box-sizing: border-box;
         font-family:
@@ -41,9 +62,10 @@
       body {
         margin: 0;
         min-height: 100dvh;
-        background: var(--bg);
+        background: var(--theme-bg);
         color: var(--text);
         overflow-x: hidden;
+        transition: background 0.2s ease;
       }
       body.login-mode {
         background:
@@ -74,7 +96,7 @@
         align-items: center;
         gap: 12px;
         flex-wrap: wrap;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
       }
       .brand {
         display: flex;
@@ -88,7 +110,7 @@
         height: 48px;
         object-fit: contain;
         border-radius: 10px;
-        border: 1px solid rgba(168, 36, 29, 0.25);
+        border: 1px solid var(--theme-border);
         background: var(--logo-cream);
         padding: 4px 8px;
         flex-shrink: 0;
@@ -116,6 +138,59 @@
         border-color: #86efac;
         background: #dcfce7;
       }
+
+      /* Switcher 2 Kategori */
+      .category-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .tab-btn {
+        background: var(--card);
+        color: var(--text);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        text-align: left;
+      }
+      .tab-btn small {
+        font-size: 0.78rem;
+        font-weight: 500;
+        opacity: 0.85;
+      }
+      .tab-btn[data-kategori="dana"].active {
+        background: #e0f2fe;
+        border-color: #0369a1;
+        color: #0c4a6e;
+        box-shadow: 0 6px 16px rgba(3, 105, 161, 0.14);
+      }
+      .tab-btn[data-kategori="warung"].active {
+        background: #fee2e2;
+        border-color: #a8241d;
+        color: #7f1d1d;
+        box-shadow: 0 6px 16px rgba(168, 36, 29, 0.14);
+      }
+
+      .section-banner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        background: var(--theme-surface);
+        border: 1px solid var(--theme-border);
+        color: var(--theme-text);
+        font-size: 0.9rem;
+      }
+
       .login-brand {
         display: flex;
         flex-direction: column;
@@ -143,7 +218,7 @@
       }
       .card {
         background: var(--card);
-        border: 1px solid var(--border);
+        border: 1px solid var(--theme-border);
         border-radius: 10px;
         padding: 14px;
         min-width: 0;
@@ -164,6 +239,13 @@
         gap: 10px;
         margin-bottom: 14px;
         align-items: center;
+        border-color: var(--theme-border);
+      }
+      form.loan-form button[type="submit"] {
+        background: var(--theme-submit);
+      }
+      form.loan-form button[type="submit"]:hover {
+        background: var(--theme-accent-dark);
       }
       input,
       button {
@@ -212,16 +294,16 @@
         background: var(--logo-red-dark);
       }
       #searchInput {
-        background: var(--logo-cream-card);
-        border-color: rgba(168, 36, 29, 0.3);
-        color: var(--logo-green);
+        background: var(--theme-surface);
+        border-color: var(--theme-border);
+        color: var(--theme-text);
       }
       #searchInput::placeholder {
-        color: #6b5f4b;
+        color: var(--muted);
       }
       #searchInput:focus {
-        outline: 2px solid rgba(168, 36, 29, 0.3);
-        border-color: var(--logo-red);
+        outline: 2px solid var(--theme-border);
+        border-color: var(--theme-accent);
       }
       button.add {
         background: #0369a1;
@@ -253,7 +335,7 @@
         -webkit-overflow-scrolling: touch;
         background: var(--card);
         border-radius: 10px;
-        border: 1px solid var(--border);
+        border: 1px solid var(--theme-border);
       }
       table {
         width: 100%;
@@ -269,9 +351,37 @@
         vertical-align: top;
       }
       th {
-        background: #f1f5f9;
+        background: var(--theme-surface);
+        color: var(--theme-text);
         font-weight: 600;
       }
+
+      /* Tombol catatan interaktif khusus Kasbon Warung (Merah) */
+      .note-btn {
+        background: #fee2e2;
+        color: #7f1d1d;
+        border: 1px dashed rgba(168, 36, 29, 0.5);
+        border-radius: 8px;
+        padding: 6px 9px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        text-align: left;
+        white-space: normal;
+        width: auto;
+        max-width: 240px;
+        display: inline-flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .note-btn:hover {
+        background: #fecaca;
+      }
+      .note-btn small {
+        font-size: 0.74rem;
+        color: #991b1b;
+        font-weight: 700;
+      }
+
       .nama-telat {
         color: var(--danger);
         font-weight: 700;
@@ -323,7 +433,7 @@
         display: none;
       }
 
-      /* Modal Bayar & Tambah Utang */
+      /* Modal Bayar, Tambah Utang, & Rincian Warung */
       .modal-backdrop {
         position: fixed;
         inset: 0;
@@ -339,7 +449,9 @@
       }
       .modal-card {
         width: 100%;
-        max-width: 400px;
+        max-width: 440px;
+        max-height: 90dvh;
+        overflow-y: auto;
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: 14px;
@@ -391,6 +503,59 @@
         width: auto;
       }
 
+      .detail-list {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 12px;
+        background: #f8fafc;
+      }
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.9rem;
+      }
+      .detail-row:last-child {
+        border-bottom: none;
+      }
+      .detail-row-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .detail-total {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #fee2e2;
+        border: 1px solid rgba(168, 36, 29, 0.3);
+        font-weight: 700;
+        color: #7f1d1d;
+        margin-bottom: 12px;
+      }
+      .detail-add-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr auto;
+        gap: 8px;
+        align-items: center;
+      }
+      .detail-add-grid button {
+        width: auto;
+        background: #a8241d;
+      }
+      button.mini-del {
+        background: #b91c1c;
+        padding: 4px 8px;
+        font-size: 0.78rem;
+        width: auto;
+      }
+
       #loginBox {
         width: 100%;
         max-width: 420px;
@@ -430,7 +595,6 @@
         margin-top: 12px;
       }
 
-      /* HP Landscape & Tablet kecil */
       @media (max-width: 960px) and (orientation: landscape) {
         body {
           padding: 10px 14px;
@@ -452,13 +616,15 @@
         }
       }
 
-      /* HP Portrait */
       @media (max-width: 640px) and (orientation: portrait) {
         .stats {
           grid-template-columns: 1fr;
           gap: 8px;
         }
         form.loan-form {
+          grid-template-columns: 1fr;
+        }
+        .detail-add-grid {
           grid-template-columns: 1fr;
         }
         .table-wrap {
@@ -524,7 +690,6 @@
         }
       }
 
-      /* Layar sempit umum (fallback) */
       @media (max-width: 820px) {
         form.loan-form {
           grid-template-columns: 1fr 1fr;
@@ -540,7 +705,7 @@
       }
     </style>
   </head>
-  <body class="login-mode">
+  <body class="login-mode mode-dana">
     <div id="loginBox" class="card">
       <div class="login-brand">
         <img
@@ -613,9 +778,35 @@
         </div>
       </header>
 
+      <nav class="category-tabs" aria-label="Pilih kategori kasbon">
+        <button
+          type="button"
+          class="tab-btn active"
+          data-kategori="dana"
+          id="tabDana"
+        >
+          <span>Kasbon DANA</span>
+          <small id="tabDanaInfo">Tone Biru · 0 aktif</small>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          data-kategori="warung"
+          id="tabWarung"
+        >
+          <span>Kasbon Warung</span>
+          <small id="tabWarungInfo">Tone Merah · 0 aktif</small>
+        </button>
+      </nav>
+
+      <div class="section-banner" id="sectionBanner">
+        <strong id="bannerTitle">Buku Kasbon DANA</strong>
+        <span id="bannerDesc">Catatan saldo / top-up DANA</span>
+      </div>
+
       <section class="stats">
         <div class="card">
-          <div class="label">Total Sisa Piutang</div>
+          <div class="label" id="labelTotalSisa">Total Sisa Piutang (DANA)</div>
           <div class="value" id="totalSisa">Rp 0</div>
         </div>
         <div class="card">
@@ -648,9 +839,9 @@
         <input
           type="text"
           id="catatan"
-          placeholder="Catatan (cth: beras, uang tunai)"
+          placeholder="Catatan (cth: top up DANA)"
         />
-        <button type="submit">Catat Kasbon</button>
+        <button type="submit" id="submitLoanBtn">Catat Kasbon DANA</button>
       </form>
 
       <div class="toolbar">
@@ -706,7 +897,11 @@
           </div>
           <div id="modalCatatanField" class="modal-field hidden">
             <label for="modalCatatan">Catatan tambahan (opsional)</label>
-            <input type="text" id="modalCatatan" placeholder="cth: kopi/gula" />
+            <input
+              type="text"
+              id="modalCatatan"
+              placeholder="cth: beras / top up"
+            />
           </div>
           <div class="modal-actions">
             <button type="button" class="secondary" id="modalCancelBtn">
@@ -720,6 +915,51 @@
       </div>
     </div>
 
+    <!-- Modal Rincian Catatan Kasbon Warung -->
+    <div
+      id="detailModal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-card">
+        <h3 id="detailTitle">Rincian Kasbon Warung</h3>
+        <div id="detailSubtitle" class="modal-sub"></div>
+
+        <div id="detailList" class="detail-list"></div>
+        <div class="detail-total">
+          <span>Total Rincian</span>
+          <span id="detailTotalValue">Rp 0</span>
+        </div>
+
+        <form id="detailAddForm" class="modal-field">
+          <label for="detailItemName">Tambah barang &amp; harga</label>
+          <div class="detail-add-grid">
+            <input
+              type="text"
+              id="detailItemName"
+              placeholder="Nama barang (cth: beras)"
+              required
+            />
+            <input
+              type="text"
+              inputmode="numeric"
+              id="detailItemPrice"
+              placeholder="Harga (cth: 15.000)"
+              required
+            />
+            <button type="submit">+ Item</button>
+          </div>
+        </form>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary" id="detailCloseBtn">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script type="module">
       import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -730,6 +970,23 @@
       const TEMPO_HARI = 7;
       const MS_PER_HARI = 1000 * 60 * 60 * 24;
       const POLL_INTERVAL_MS = 30000;
+
+      const CATEGORY_META = {
+        dana: {
+          title: "Buku Kasbon DANA",
+          desc: "Catatan saldo / top-up DANA",
+          submitText: "Catat Kasbon DANA",
+          catatanPlaceholder: "Catatan (cth: top up DANA, admin)",
+          totalLabel: "Total Sisa Piutang (DANA)",
+        },
+        warung: {
+          title: "Buku Kasbon Warung",
+          desc: "Klik catatan untuk lihat & edit rincian barang beserta harganya",
+          submitText: "Catat Kasbon Warung",
+          catatanPlaceholder: "Catatan awal (cth: beras)",
+          totalLabel: "Total Sisa Piutang (Warung)",
+        },
+      };
 
       const LOGO_CANDIDATES = [
         "./logo-warung-mas-koko.png",
@@ -757,10 +1014,12 @@
       const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
       let loans = [];
+      let activeKategori = "dana";
       let realtimeChannel = null;
       let pollTimer = null;
       let isFetching = false;
       let modalState = null;
+      let detailLoanId = null;
 
       const rupiah = (n) =>
         new Intl.NumberFormat("id-ID", {
@@ -798,6 +1057,76 @@
               "'": "&#39;",
             })[m],
         );
+
+      const normalizeKategori = (val) => (val === "warung" ? "warung" : "dana");
+
+      /* Parsing & serialisasi rincian catatan warung: "beras@15000 | gula@12000" */
+      function parseWarungItems(catatanStr, fallbackNominal = 0) {
+        const raw = String(catatanStr || "").trim();
+        if (!raw || raw === "-") return [];
+        const parts = raw
+          .split(/\s*\|\s*|\s*;\s*/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+
+        return parts.map((part, idx) => {
+          const match = part.match(/^(.+?)@(\d+)$/);
+          if (match) {
+            return {
+              name: match[1].trim(),
+              price: Number(match[2]) || 0,
+            };
+          }
+          const cleaned = part.replace(/^\+/, "").trim();
+          return {
+            name: cleaned || "Item",
+            price: parts.length === 1 ? Number(fallbackNominal) || 0 : 0,
+            legacy: idx === 0 && parts.length === 1,
+          };
+        });
+      }
+
+      function serializeWarungItems(items) {
+        return items
+          .map(
+            (it) =>
+              `${String(it.name).trim()}@${Math.max(0, Number(it.price) || 0)}`,
+          )
+          .join(" | ");
+      }
+
+      function formatCatatanRingkas(item) {
+        const items = parseWarungItems(item.catatan, item.nominal);
+        if (!items.length) return { summary: "-", count: 0, items: [] };
+        const names = items.map((i) => i.name).join(", ");
+        return { summary: names, count: items.length, items };
+      }
+
+      function applyKategoriTheme() {
+        const isWarung = activeKategori === "warung";
+        document.body.classList.toggle("mode-warung", isWarung);
+        document.body.classList.toggle("mode-dana", !isWarung);
+
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          themeMeta.setAttribute("content", isWarung ? "#a8241d" : "#0369a1");
+        }
+
+        document
+          .getElementById("tabDana")
+          .classList.toggle("active", !isWarung);
+        document
+          .getElementById("tabWarung")
+          .classList.toggle("active", isWarung);
+
+        const meta = CATEGORY_META[activeKategori];
+        document.getElementById("bannerTitle").textContent = meta.title;
+        document.getElementById("bannerDesc").textContent = meta.desc;
+        document.getElementById("labelTotalSisa").textContent = meta.totalLabel;
+        document.getElementById("submitLoanBtn").textContent = meta.submitText;
+        document.getElementById("catatan").placeholder =
+          meta.catatanPlaceholder;
+      }
 
       function setSyncStatus(text, isLive = false) {
         const badge = document.getElementById("syncBadge");
@@ -907,7 +1236,10 @@
         document.getElementById("userLabel").textContent = loggedIn
           ? `Kasir: ${formatKasirLabel(session.user.email)}`
           : "";
-        if (loggedIn) resetTanggalForm();
+        if (loggedIn) {
+          resetTanggalForm();
+          applyKategoriTheme();
+        }
       }
 
       async function fetchLoans({ silent = false } = {}) {
@@ -925,8 +1257,17 @@
             setSyncStatus("Gagal sinkron", false);
             return;
           }
-          loans = data || [];
+          loans = (data || []).map((row) => ({
+            ...row,
+            kategori: normalizeKategori(row.kategori),
+          }));
           render();
+          if (
+            detailLoanId &&
+            !document.getElementById("detailModal").classList.contains("hidden")
+          ) {
+            renderDetailModal();
+          }
           const jam = new Date().toLocaleTimeString("id-ID", {
             hour: "2-digit",
             minute: "2-digit",
@@ -985,11 +1326,21 @@
         const nominalBaru = Number(item.nominal) + tambahanNominal;
         const sisaBaru = Number(item.sisa) + tambahanNominal;
 
-        const catatanGabung = catatanTambahan
-          ? item.catatan && item.catatan !== "-"
-            ? `${item.catatan}; +${catatanTambahan}`
-            : `+${catatanTambahan}`
-          : item.catatan || "";
+        let catatanGabung = item.catatan || "";
+        if (item.kategori === "warung") {
+          const items = parseWarungItems(item.catatan, item.nominal);
+          if (catatanTambahan) {
+            items.push({ name: catatanTambahan, price: tambahanNominal });
+          } else {
+            items.push({ name: "Tambah kasbon", price: tambahanNominal });
+          }
+          catatanGabung = serializeWarungItems(items);
+        } else if (catatanTambahan) {
+          catatanGabung =
+            item.catatan && item.catatan !== "-"
+              ? `${item.catatan}; +${catatanTambahan}`
+              : `+${catatanTambahan}`;
+        }
 
         const { error } = await supabase
           .from("loans")
@@ -1015,12 +1366,33 @@
         return 2;
       }
 
+      function updateTabCounters() {
+        const danaAktif = loans.filter(
+          (i) => i.kategori === "dana" && Number(i.sisa) > 0,
+        );
+        const warungAktif = loans.filter(
+          (i) => i.kategori === "warung" && Number(i.sisa) > 0,
+        );
+        document.getElementById("tabDanaInfo").textContent =
+          `Tone Biru · ${new Set(danaAktif.map((i) => i.nama.toLowerCase())).size} aktif`;
+        document.getElementById("tabWarungInfo").textContent =
+          `Tone Merah · ${new Set(warungAktif.map((i) => i.nama.toLowerCase())).size} aktif`;
+      }
+
       function render() {
+        updateTabCounters();
+        applyKategoriTheme();
+
         const q = document
           .getElementById("searchInput")
           .value.trim()
           .toLowerCase();
-        const filtered = loans
+
+        const kategoriLoans = loans.filter(
+          (item) => item.kategori === activeKategori,
+        );
+
+        const filtered = kategoriLoans
           .filter(
             (item) =>
               item.nama.toLowerCase().includes(q) ||
@@ -1066,6 +1438,17 @@
                     ? `Lewat 7 hari (tempo ${tempo.dueDateText})`
                     : `Sisa ${Math.max(0, tempo.sisaHari)} hari (tempo ${tempo.dueDateText})`;
 
+                let catatanCell = escapeHtml(item.catatan || "-");
+                if (item.kategori === "warung") {
+                  const info = formatCatatanRingkas(item);
+                  catatanCell = `
+                    <button type="button" class="note-btn" onclick="bukaRincian('${item.id}')">
+                      <span>${escapeHtml(info.summary)}</span>
+                      <small>${info.count > 0 ? `Lihat ${info.count} rincian & harga` : "+ Tambah rincian & harga"}</small>
+                    </button>
+                  `;
+                }
+
                 return `
           <tr class="${rowClass}">
             <td data-label="Tanggal">${escapeHtml(item.tanggal)}</td>
@@ -1079,7 +1462,7 @@
                 </span>
               </div>
             </td>
-            <td data-label="Catatan">${escapeHtml(item.catatan || "-")}</td>
+            <td data-label="Catatan">${catatanCell}</td>
             <td data-label="Pinjaman">${rupiah(item.nominal)}</td>
             <td data-label="Sisa"><strong>${rupiah(item.sisa)}</strong></td>
             <td class="actions">
@@ -1095,9 +1478,9 @@
         `;
               })
               .join("")
-          : `<tr><td colspan="6" style="text-align:center; color:#64748b;">Belum ada data kasbon.</td></tr>`;
+          : `<tr><td colspan="6" style="text-align:center; color:#64748b;">Belum ada data di ${CATEGORY_META[activeKategori].title}.</td></tr>`;
 
-        const aktif = loans.filter((i) => Number(i.sisa) > 0);
+        const aktif = kategoriLoans.filter((i) => Number(i.sisa) > 0);
         const telatAktif = aktif.filter((i) => hitungTempo(i).sudahJatuhTempo);
 
         const totalSisa = aktif.reduce((acc, i) => acc + Number(i.sisa), 0);
@@ -1108,8 +1491,18 @@
           `${new Set(telatAktif.map((i) => i.nama.toLowerCase())).size} orang`;
       }
 
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeKategori = normalizeKategori(btn.dataset.kategori);
+          render();
+        });
+      });
+
       const nominalInput = document.getElementById("nominal");
       attachRupiahMask(nominalInput);
+
+      const detailItemPriceInput = document.getElementById("detailItemPrice");
+      attachRupiahMask(detailItemPriceInput);
 
       const modalBackdrop = document.getElementById("actionModal");
       const modalTitle = document.getElementById("modalTitle");
@@ -1180,6 +1573,126 @@
           }
         });
 
+      /* Modal Rincian Kasbon Warung */
+      const detailBackdrop = document.getElementById("detailModal");
+
+      function renderDetailModal() {
+        const item = loans.find((x) => x.id === detailLoanId);
+        if (!item) return;
+
+        const items = parseWarungItems(item.catatan, item.nominal);
+        const totalItems = items.reduce(
+          (acc, i) => acc + (Number(i.price) || 0),
+          0,
+        );
+
+        document.getElementById("detailTitle").textContent =
+          `Rincian — ${item.nama}`;
+        document.getElementById("detailSubtitle").textContent =
+          `Tanggal ${item.tanggal} · Sisa kasbon: ${rupiah(item.sisa)}`;
+
+        const listEl = document.getElementById("detailList");
+        listEl.innerHTML = items.length
+          ? items
+              .map(
+                (it, idx) => `
+                <div class="detail-row">
+                  <span>${escapeHtml(it.name)}</span>
+                  <div class="detail-row-right">
+                    <strong>${it.price > 0 ? rupiah(it.price) : "-"}</strong>
+                    <button type="button" class="mini-del" onclick="hapusItemRincian(${idx})">Hapus</button>
+                  </div>
+                </div>
+              `,
+              )
+              .join("")
+          : `<div class="detail-row"><span style="color:var(--muted);">Belum ada item rincian.</span></div>`;
+
+        document.getElementById("detailTotalValue").textContent =
+          rupiah(totalItems);
+      }
+
+      window.bukaRincian = (id) => {
+        detailLoanId = id;
+        renderDetailModal();
+        detailBackdrop.classList.remove("hidden");
+        setTimeout(() => {
+          document.getElementById("detailItemName").focus();
+        }, 20);
+      };
+
+      function closeDetailModal() {
+        detailLoanId = null;
+        detailBackdrop.classList.add("hidden");
+      }
+
+      document
+        .getElementById("detailCloseBtn")
+        .addEventListener("click", closeDetailModal);
+
+      detailBackdrop.addEventListener("click", (e) => {
+        if (e.target === detailBackdrop) closeDetailModal();
+      });
+
+      document
+        .getElementById("detailAddForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const item = loans.find((x) => x.id === detailLoanId);
+          if (!item) return;
+
+          const name = document.getElementById("detailItemName").value.trim();
+          const price = parseNominalInput(detailItemPriceInput.value);
+          if (!name || price <= 0) {
+            return alert("Isi nama barang dan harga yang valid.");
+          }
+
+          const items = parseWarungItems(item.catatan, item.nominal);
+          items.push({ name, price });
+
+          const nominalBaru = Number(item.nominal) + price;
+          const sisaBaru = Number(item.sisa) + price;
+
+          const { error } = await supabase
+            .from("loans")
+            .update({
+              catatan: serializeWarungItems(items),
+              nominal: nominalBaru,
+              sisa: sisaBaru,
+            })
+            .eq("id", item.id);
+
+          if (error) return alert("Gagal menambah rincian: " + error.message);
+          e.target.reset();
+          await fetchLoans({ silent: true });
+        });
+
+      window.hapusItemRincian = async (idx) => {
+        const item = loans.find((x) => x.id === detailLoanId);
+        if (!item) return;
+
+        const items = parseWarungItems(item.catatan, item.nominal);
+        const removed = items[idx];
+        if (!removed) return;
+
+        const nextItems = items.filter((_, i) => i !== idx);
+        const diff = Number(removed.price) || 0;
+        const nominalBaru = Math.max(0, Number(item.nominal) - diff);
+        const sisaBaru = Math.max(0, Number(item.sisa) - diff);
+
+        const { error } = await supabase
+          .from("loans")
+          .update({
+            catatan: serializeWarungItems(nextItems),
+            nominal: nominalBaru,
+            sisa: sisaBaru,
+          })
+          .eq("id", item.id);
+
+        if (error) return alert("Gagal menghapus rincian: " + error.message);
+        await fetchLoans({ silent: true });
+      };
+
       document
         .getElementById("refreshBtn")
         .addEventListener("click", () => fetchLoans({ silent: false }));
@@ -1211,25 +1724,32 @@
           const nama = document.getElementById("nama").value.trim();
           const nominal = parseNominalInput(nominalInput.value);
           const tanggalRaw = document.getElementById("tanggalInput").value;
-          const catatan = document.getElementById("catatan").value.trim();
+          const catatanRaw = document.getElementById("catatan").value.trim();
           if (!nama || nominal < 500 || !tanggalRaw) {
             return alert("Nominal minimal Rp 500.");
           }
 
+          const catatanFormatted =
+            activeKategori === "warung" && catatanRaw
+              ? serializeWarungItems([{ name: catatanRaw, price: nominal }])
+              : catatanRaw;
+
           const existingActive = loans.find(
             (x) =>
-              x.nama.toLowerCase() === nama.toLowerCase() && Number(x.sisa) > 0,
+              x.kategori === activeKategori &&
+              x.nama.toLowerCase() === nama.toLowerCase() &&
+              Number(x.sisa) > 0,
           );
 
           if (existingActive) {
             const gabung = confirm(
-              `${existingActive.nama} masih punya sisa utang ${rupiah(existingActive.sisa)} (tanggal ${existingActive.tanggal}).\n\nOK = Tambah ${rupiah(nominal)} ke kasbon aktif tersebut\nCancel = Buat baris kasbon baru`,
+              `${existingActive.nama} masih punya sisa utang ${rupiah(existingActive.sisa)} di ${CATEGORY_META[activeKategori].title} (tanggal ${existingActive.tanggal}).\n\nOK = Tambah ${rupiah(nominal)} ke kasbon aktif tersebut\nCancel = Buat baris kasbon baru`,
             );
             if (gabung) {
               const ok = await tambahUtangKeItem(
                 existingActive,
                 nominal,
-                catatan,
+                catatanRaw,
               );
               if (ok) {
                 e.target.reset();
@@ -1242,9 +1762,10 @@
           const { error } = await supabase.from("loans").insert({
             tanggal: formatDateIdFromInput(tanggalRaw),
             nama,
-            catatan,
+            catatan: catatanFormatted,
             nominal,
             sisa: nominal,
+            kategori: activeKategori,
           });
           if (error) return alert("Gagal menyimpan: " + error.message);
           e.target.reset();
@@ -1259,7 +1780,7 @@
           mode: "add",
           item,
           title: `Tambah Utang — ${item.nama}`,
-          subtitle: `Sisa utang saat ini: ${rupiah(item.sisa)}`,
+          subtitle: `${CATEGORY_META[item.kategori].title} · Sisa: ${rupiah(item.sisa)}`,
           label: "Nominal tambahan (Rp)",
           defaultValue: 10000,
           showCatatan: true,
@@ -1275,7 +1796,7 @@
           mode: "pay",
           item,
           title: `Bayar Kasbon — ${item.nama}`,
-          subtitle: `Sisa utang saat ini: ${rupiah(item.sisa)}`,
+          subtitle: `${CATEGORY_META[item.kategori].title} · Sisa: ${rupiah(item.sisa)}`,
           label: "Nominal pembayaran (Rp)",
           defaultValue: item.sisa,
           showCatatan: false,
