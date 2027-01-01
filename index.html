@@ -100,7 +100,7 @@
       .header-right {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         flex-wrap: wrap;
       }
       .sync-badge {
@@ -181,6 +181,24 @@
         cursor: pointer;
         font-weight: 600;
         white-space: nowrap;
+      }
+      button.refresh {
+        background: #0f766e;
+        width: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      button.refresh.spinning svg {
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
       }
       button.secondary {
         background: #334155;
@@ -285,6 +303,75 @@
       .hidden {
         display: none;
       }
+
+      /* Modal Bayar & Tambah Utang */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.52);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 50;
+      }
+      .modal-backdrop.hidden {
+        display: none;
+      }
+      .modal-card {
+        width: 100%;
+        max-width: 400px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      }
+      .modal-card h3 {
+        margin: 0 0 6px;
+        font-size: 1.1rem;
+      }
+      .modal-sub {
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+      .modal-field {
+        margin-bottom: 12px;
+      }
+      .modal-field label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--text);
+      }
+      .rupiah-input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .rupiah-prefix {
+        position: absolute;
+        left: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      .rupiah-input-wrap input {
+        padding-left: 38px;
+        font-weight: 700;
+      }
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .modal-actions button {
+        width: auto;
+      }
+
       #loginBox {
         width: 100%;
         max-width: 420px;
@@ -481,6 +568,28 @@
         </div>
         <div class="header-right">
           <span id="syncBadge" class="sync-badge">Sinkronisasi...</span>
+          <button
+            type="button"
+            class="refresh"
+            id="refreshBtn"
+            title="Refresh data"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            Refresh
+          </button>
           <button type="button" class="secondary" id="logoutBtn">Keluar</button>
         </div>
       </header>
@@ -550,6 +659,48 @@
       </div>
     </div>
 
+    <!-- Modal Bayar / Tambah Utang -->
+    <div
+      id="actionModal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-card">
+        <h3 id="modalTitle">Bayar Kasbon</h3>
+        <div id="modalSubtitle" class="modal-sub"></div>
+        <form id="actionModalForm">
+          <div class="modal-field">
+            <label id="modalNominalLabel" for="modalNominal"
+              >Nominal (Rp)</label
+            >
+            <div class="rupiah-input-wrap">
+              <span class="rupiah-prefix">Rp</span>
+              <input
+                type="text"
+                inputmode="numeric"
+                id="modalNominal"
+                placeholder="0"
+                required
+              />
+            </div>
+          </div>
+          <div id="modalCatatanField" class="modal-field hidden">
+            <label for="modalCatatan">Catatan tambahan (opsional)</label>
+            <input type="text" id="modalCatatan" placeholder="cth: kopi/gula" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="secondary" id="modalCancelBtn">
+              Batal
+            </button>
+            <button type="submit" id="modalSubmitBtn" class="pay">
+              Simpan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script type="module">
       import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -590,6 +741,7 @@
       let realtimeChannel = null;
       let pollTimer = null;
       let isFetching = false;
+      let modalState = null;
 
       const rupiah = (n) =>
         new Intl.NumberFormat("id-ID", {
@@ -606,6 +758,13 @@
       const parseNominalInput = (val) => {
         const digitsOnly = String(val || "").replace(/\D/g, "");
         return digitsOnly ? Number(digitsOnly) : 0;
+      };
+
+      const attachRupiahMask = (inputEl) => {
+        inputEl.addEventListener("input", (e) => {
+          const angka = parseNominalInput(e.target.value);
+          e.target.value = angka ? formatRibuan(angka) : "";
+        });
       };
 
       const escapeHtml = (str) =>
@@ -735,6 +894,8 @@
       async function fetchLoans({ silent = false } = {}) {
         if (isFetching) return;
         isFetching = true;
+        const refreshBtn = document.getElementById("refreshBtn");
+        if (refreshBtn) refreshBtn.classList.add("spinning");
         try {
           const { data, error } = await supabase
             .from("loans")
@@ -755,6 +916,7 @@
           setSyncStatus(`Live · ${jam}`, true);
         } finally {
           isFetching = false;
+          if (refreshBtn) refreshBtn.classList.remove("spinning");
         }
       }
 
@@ -928,10 +1090,80 @@
       }
 
       const nominalInput = document.getElementById("nominal");
-      nominalInput.addEventListener("input", (e) => {
-        const angka = parseNominalInput(e.target.value);
-        e.target.value = angka ? formatRibuan(angka) : "";
+      attachRupiahMask(nominalInput);
+
+      const modalBackdrop = document.getElementById("actionModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalSubtitle = document.getElementById("modalSubtitle");
+      const modalNominalLabel = document.getElementById("modalNominalLabel");
+      const modalNominalInput = document.getElementById("modalNominal");
+      const modalCatatanField = document.getElementById("modalCatatanField");
+      const modalCatatanInput = document.getElementById("modalCatatan");
+      const modalSubmitBtn = document.getElementById("modalSubmitBtn");
+      attachRupiahMask(modalNominalInput);
+
+      function openActionModal(config) {
+        modalState = config;
+        modalTitle.textContent = config.title;
+        modalSubtitle.textContent = config.subtitle;
+        modalNominalLabel.textContent = config.label;
+        modalNominalInput.value = config.defaultValue
+          ? formatRibuan(config.defaultValue)
+          : "";
+        modalCatatanField.classList.toggle("hidden", !config.showCatatan);
+        modalCatatanInput.value = "";
+        modalSubmitBtn.textContent = config.submitText;
+        modalSubmitBtn.className = config.submitClass;
+        modalBackdrop.classList.remove("hidden");
+        setTimeout(() => {
+          modalNominalInput.focus();
+          modalNominalInput.select();
+        }, 20);
+      }
+
+      function closeActionModal() {
+        modalState = null;
+        modalBackdrop.classList.add("hidden");
+      }
+
+      document
+        .getElementById("modalCancelBtn")
+        .addEventListener("click", closeActionModal);
+
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeActionModal();
       });
+
+      document
+        .getElementById("actionModalForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!modalState) return;
+          const nominal = parseNominalInput(modalNominalInput.value);
+          if (nominal <= 0) {
+            return alert("Nominal tidak valid.");
+          }
+
+          const { mode, item } = modalState;
+          if (mode === "add") {
+            const catatanTambahan = modalCatatanInput.value.trim();
+            const ok = await tambahUtangKeItem(item, nominal, catatanTambahan);
+            if (ok) closeActionModal();
+          } else if (mode === "pay") {
+            const sisaBaru = Math.max(0, Number(item.sisa) - nominal);
+            const { error } = await supabase
+              .from("loans")
+              .update({ sisa: sisaBaru })
+              .eq("id", item.id);
+            if (error) return alert("Gagal update: " + error.message);
+            closeActionModal();
+            await fetchLoans({ silent: true });
+          }
+        });
+
+      document
+        .getElementById("refreshBtn")
+        .addEventListener("click", () => fetchLoans({ silent: false }));
 
       document
         .getElementById("loginForm")
@@ -1001,41 +1233,36 @@
           await fetchLoans({ silent: true });
         });
 
-      window.tambahUtang = async (id) => {
+      window.tambahUtang = (id) => {
         const item = loans.find((x) => x.id === id);
         if (!item) return;
-        const input = prompt(
-          `Sisa utang ${item.nama}: ${rupiah(item.sisa)}\nMasukkan tambahan pinjaman (boleh pakai titik, cth: 10.000):`,
-          "10.000",
-        );
-        if (input === null) return;
-        const tambahan = parseNominalInput(input);
-        if (tambahan <= 0) {
-          return alert("Nominal tambahan tidak valid.");
-        }
-        const catatanTambahan =
-          prompt("Catatan tambahan (opsional, cth: kopi/gula):", "") || "";
-        await tambahUtangKeItem(item, tambahan, catatanTambahan.trim());
+        openActionModal({
+          mode: "add",
+          item,
+          title: `Tambah Utang — ${item.nama}`,
+          subtitle: `Sisa utang saat ini: ${rupiah(item.sisa)}`,
+          label: "Nominal tambahan (Rp)",
+          defaultValue: 10000,
+          showCatatan: true,
+          submitText: "Tambah Utang",
+          submitClass: "add",
+        });
       };
 
-      window.bayar = async (id) => {
+      window.bayar = (id) => {
         const item = loans.find((x) => x.id === id);
         if (!item) return;
-        const input = prompt(
-          `Sisa ${item.nama}: ${rupiah(item.sisa)}\nMasukkan nominal pembayaran (boleh pakai titik):`,
-          formatRibuan(item.sisa),
-        );
-        if (input === null) return;
-        const bayarNominal = parseNominalInput(input);
-        if (bayarNominal <= 0) return alert("Nominal tidak valid.");
-
-        const sisaBaru = Math.max(0, Number(item.sisa) - bayarNominal);
-        const { error } = await supabase
-          .from("loans")
-          .update({ sisa: sisaBaru })
-          .eq("id", id);
-        if (error) return alert("Gagal update: " + error.message);
-        await fetchLoans({ silent: true });
+        openActionModal({
+          mode: "pay",
+          item,
+          title: `Bayar Kasbon — ${item.nama}`,
+          subtitle: `Sisa utang saat ini: ${rupiah(item.sisa)}`,
+          label: "Nominal pembayaran (Rp)",
+          defaultValue: item.sisa,
+          showCatatan: false,
+          submitText: "Simpan Pembayaran",
+          submitClass: "pay",
+        });
       };
 
       window.hapus = async (id) => {
