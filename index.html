@@ -97,6 +97,25 @@
         margin: 0;
         font-size: clamp(1.25rem, 3.2vw, 1.65rem);
       }
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .sync-badge {
+        font-size: 0.8rem;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--muted);
+      }
+      .sync-badge.live {
+        color: #15803d;
+        border-color: #86efac;
+        background: #dcfce7;
+      }
       .login-brand {
         display: flex;
         flex-direction: column;
@@ -422,6 +441,7 @@
           src="./logo-warung-mas-koko.png"
           alt="Logo Warung Mas Koko"
           class="login-logo js-logo"
+          decoding="async"
         />
         <h2 style="margin: 0">Login Warung Mas Koko</h2>
         <small>Masuk dengan username kasir (contoh: maskoko)</small>
@@ -452,13 +472,17 @@
             src="./logo-warung-mas-koko.png"
             alt="Logo Warung Mas Koko"
             class="brand-logo js-logo"
+            decoding="async"
           />
           <div>
             <h1>Warung Mas Koko</h1>
             <small id="userLabel" style="color: var(--muted)"></small>
           </div>
         </div>
-        <button type="button" class="secondary" id="logoutBtn">Keluar</button>
+        <div class="header-right">
+          <span id="syncBadge" class="sync-badge">Sinkronisasi...</span>
+          <button type="button" class="secondary" id="logoutBtn">Keluar</button>
+        </div>
       </header>
 
       <section class="stats">
@@ -535,13 +559,12 @@
       const AUTH_DOMAIN = "warungmaskoko.local";
       const TEMPO_HARI = 7;
       const MS_PER_HARI = 1000 * 60 * 60 * 24;
+      const POLL_INTERVAL_MS = 30000;
 
       const LOGO_CANDIDATES = [
         "./logo-warung-mas-koko.png",
         "./assets/logo-warung-mas-koko.png",
         "./images/logo-warung-mas-koko.png",
-        "./logo-warung-mas-koko.png.png",
-        "./assets/logo-warung-mas-koko.png.png",
       ];
 
       function initLogoFallback() {
@@ -564,6 +587,9 @@
       const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
       let loans = [];
+      let realtimeChannel = null;
+      let pollTimer = null;
+      let isFetching = false;
 
       const rupiah = (n) =>
         new Intl.NumberFormat("id-ID", {
@@ -594,6 +620,13 @@
               "'": "&#39;",
             })[m],
         );
+
+      function setSyncStatus(text, isLive = false) {
+        const badge = document.getElementById("syncBadge");
+        if (!badge) return;
+        badge.textContent = text;
+        badge.classList.toggle("live", isLive);
+      }
 
       function toAuthEmail(usernameOrEmail) {
         const raw = String(usernameOrEmail || "")
@@ -675,6 +708,17 @@
         if (input) input.value = getTodayInputValue();
       }
 
+      function isUserTypingInForm() {
+        const active = document.activeElement;
+        if (!active) return false;
+        if (active.id === "searchInput") return false;
+        return (
+          active.tagName === "INPUT" ||
+          active.tagName === "TEXTAREA" ||
+          active.tagName === "SELECT"
+        );
+      }
+
       function toggleAuthUI(session) {
         const loggedIn = Boolean(session);
         document.body.classList.toggle("login-mode", !loggedIn);
@@ -688,14 +732,68 @@
         if (loggedIn) resetTanggalForm();
       }
 
-      async function fetchLoans() {
-        const { data, error } = await supabase
-          .from("loans")
-          .select("*")
-          .order("created_at", { ascending: false });
-        if (error) return alert("Gagal memuat data: " + error.message);
-        loans = data || [];
-        render();
+      async function fetchLoans({ silent = false } = {}) {
+        if (isFetching) return;
+        isFetching = true;
+        try {
+          const { data, error } = await supabase
+            .from("loans")
+            .select("*")
+            .order("created_at", { ascending: false });
+          if (error) {
+            if (!silent) alert("Gagal memuat data: " + error.message);
+            setSyncStatus("Gagal sinkron", false);
+            return;
+          }
+          loans = data || [];
+          render();
+          const jam = new Date().toLocaleTimeString("id-ID", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          });
+          setSyncStatus(`Live · ${jam}`, true);
+        } finally {
+          isFetching = false;
+        }
+      }
+
+      function startLiveSync() {
+        stopLiveSync();
+
+        realtimeChannel = supabase
+          .channel("loans-realtime")
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "loans" },
+            () => {
+              fetchLoans({ silent: true });
+            },
+          )
+          .subscribe((status) => {
+            if (status === "SUBSCRIBED") {
+              setSyncStatus("Live aktif", true);
+            } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+              setSyncStatus("Mode polling", false);
+            }
+          });
+
+        pollTimer = setInterval(() => {
+          if (document.visibilityState === "visible" && !isUserTypingInForm()) {
+            fetchLoans({ silent: true });
+          }
+        }, POLL_INTERVAL_MS);
+      }
+
+      function stopLiveSync() {
+        if (realtimeChannel) {
+          supabase.removeChannel(realtimeChannel);
+          realtimeChannel = null;
+        }
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
       }
 
       async function tambahUtangKeItem(
@@ -725,7 +823,7 @@
           alert("Gagal menambah utang: " + error.message);
           return false;
         }
-        await fetchLoans();
+        await fetchLoans({ silent: true });
         return true;
       }
 
@@ -851,6 +949,7 @@
       document
         .getElementById("logoutBtn")
         .addEventListener("click", async () => {
+          stopLiveSync();
           await supabase.auth.signOut();
         });
 
@@ -899,7 +998,7 @@
           if (error) return alert("Gagal menyimpan: " + error.message);
           e.target.reset();
           resetTanggalForm();
-          await fetchLoans();
+          await fetchLoans({ silent: true });
         });
 
       window.tambahUtang = async (id) => {
@@ -936,22 +1035,35 @@
           .update({ sisa: sisaBaru })
           .eq("id", id);
         if (error) return alert("Gagal update: " + error.message);
-        await fetchLoans();
+        await fetchLoans({ silent: true });
       };
 
       window.hapus = async (id) => {
         if (!confirm("Hapus catatan ini?")) return;
         const { error } = await supabase.from("loans").delete().eq("id", id);
         if (error) return alert("Gagal menghapus: " + error.message);
-        await fetchLoans();
+        await fetchLoans({ silent: true });
       };
 
       document.getElementById("searchInput").addEventListener("input", render);
 
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && realtimeChannel) {
+          fetchLoans({ silent: true });
+        }
+      });
+
+      window.addEventListener("online", () => {
+        if (realtimeChannel) fetchLoans({ silent: true });
+      });
+
       supabase.auth.onAuthStateChange(async (_event, session) => {
         toggleAuthUI(session);
-        if (session) await fetchLoans();
-        else {
+        if (session) {
+          await fetchLoans({ silent: true });
+          startLiveSync();
+        } else {
+          stopLiveSync();
           loans = [];
           render();
         }
@@ -961,7 +1073,10 @@
         data: { session },
       } = await supabase.auth.getSession();
       toggleAuthUI(session);
-      if (session) await fetchLoans();
+      if (session) {
+        await fetchLoans({ silent: true });
+        startLiveSync();
+      }
 
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
